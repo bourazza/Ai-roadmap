@@ -1,0 +1,103 @@
+
+> skillmapai-backend@0.1.0 dev
+> nodemon app.js
+
+[33m[nodemon] 2.0.22[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): *.*[39m
+[33m[nodemon] watching extensions: js,mjs,json[39m
+[32m[nodemon] starting `node app.js`[39m
+uncaughtException Error: listen EADDRINUSE: address alrLLM execution/parsing failed: LLM command exited with code 127. stderr: /bin/sh: 1: ./run_llama_local.sh: not found
+
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node app.js`[39m
+uncaughtException Error: listen EADDRINUSE: address already in use :::4000
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at Server.listen (node:net:2102:7)
+    at app.listen (/home/zaki/Ai-roadmap/backend/node_modules/express/lib/application.js:635:24)
+    at Object.<anonymous> (/home/zaki/Ai-roadmap/backend/app.js:44:5)
+    at Module._compile (node:internal/modules/cjs/loader:1760:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1480:32)
+    at Module._load (node:internal/modules/cjs/loader:1299:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  sy[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node app.js`[39m
+uncaughtException Error: listen EADDRINUSE: address already in use :::4000
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node app.js`[39m
+uncaughtException Error: listen EADDRINUSE: address already in use :::4000
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at Server.listen (node:net:2102:7)
+    at app.listen (/home/zaki/Ai-roadmap/backend/node_modules/express/lib/application.js:635:24)
+    at Object.<anonymous> (/home/zaki/Ai-roadmap/backend/app.js:44:5)
+    at Module._compile (node:internal/modules/cjs/loader:1760:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1480:32)
+    at Module._load (node:internal/modules/cjs/loader:1299:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  sy[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node app.js`[39m
+uncaughtException Error: listen EADDRINUSE: address already in use :::4000
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at Server.listen (node:net:2102:7)
+    at app.listen (/home/zaki/Ai-roadmap/backend/node_modules/express/lib/application.js:635:24)
+    at Object.<anonymous> (/home/zaki/Ai-roadmap/backend/app.js:44:5)
+    at Module._compile (node:internal/modules/cjs/loader:1760:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1480:32)
+    at Module._load (node:internal/modules/cjs/loader:1299:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 4000
+}
+[32m[nodemon] clean exit - waiting for changes before restart[39m
+scall: 'listen',
+  address: '::',
+  port: 4000
+}
+[32m[nodemon] clean exit - waiting for changes before restart[39m
+   at Object.<anonymous> (/home/zaki/Ai-roadmap/backend/app.js:44:5)
+    at Module._compile (node:internal/modules/cjs/loader:1760:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1480:32)
+    at Module._load (node:internal/modules/cjs/loader:1299:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 4000
+}
+[32m[nodemon] clean exit - waiting for changes before restart[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node app.js`[39m
+uncaughtException Error: listen EADDRINUSE: address already in use :::4000
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at Server.listen (node:net:2102:7)
+    at app.listen (/home/zaki/Ai-roadmap/backend/node_modules/express/lib/application.js:635:24)
+    at Object.<anonymous> (/home/zaki/Ai-roadmap/backend/app.js:44:5)
+    at Module._compile (node:internal/modules/cjs/loader:1760:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1480:32)
+    at Module._load (node:internal/modules/cjs/loader:1299:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 4000
+}
+[32m[nodemon] clean exit - waiting for changes before restart[39m
