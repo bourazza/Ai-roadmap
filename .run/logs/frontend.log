@@ -5,8 +5,10 @@
 [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
 Port 5173 is in use, trying another one...
 Port 5174 is in use, trying another one...
+Port 5175 is in use, trying another one...
+Port 5176 is in use, trying another one...
 
-  VITE v5.4.21  ready i6:41:35 PM [vite] hmr update /src/App.jsx
-6:42:01 PM [vite] hmr update /src/App.jsx
-6:42:30 PM [vite] hmr update /src/App.jsx
-6:43:05 PM [vite] hmr update /src/App.jsx
+  VITE v5.4.21  ready in 298 ms
+
+  ➜  Local:   http://localhost:5177/
+  ➜  Network: use --host to expose

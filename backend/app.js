@@ -10,6 +10,8 @@ const generateRoutes = require('./routes/generate_roadmap');
 const tasksRoutes = require('./routes/tasks');
 const coachRoutes = require('./routes/coach');
 const progressRoutes = require('./routes/progress');
+const checkpointRoutes = require('./routes/checkpoint');
+const resourceRoutes = require('./routes/resources');
 
 const app = express();
 
@@ -25,6 +27,8 @@ app.use('/api', generateRoutes);
 app.use('/api', tasksRoutes);
 app.use('/api', coachRoutes);
 app.use('/api', progressRoutes);
+app.use('/api', checkpointRoutes);
+app.use('/api', resourceRoutes);
 
 // Basic error handler (JSON)
 app.use((err, req, res, next) => {

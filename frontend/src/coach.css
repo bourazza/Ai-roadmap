@@ -1,0 +1,369 @@
+/* AI COACH INTERFACE STYLES */
+
+/* Coach UI layout - Inline */
+.coach-inline {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+  animation: slideInUp 0.3s ease-out;
+}
+
+/* Coach UI layout - Floating */
+.coach-floating {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  max-width: 280px;
+  z-index: 1000;
+  animation: slideInUp 0.3s ease-out;
+}
+
+.coach-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.coach-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.coach-avatar {
+  width: 32px;
+  height: 32px;
+  background: #2563eb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: white;
+}
+
+.coach-close {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.coach-close:hover {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.coach-text {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #374151;
+  margin: 0;
+}
+
+/* Quick action buttons */
+.coach-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.coach-button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 32px;
+}
+
+.coach-button:hover {
+  transform: translateY(-1px);
+}
+
+/* Primary actions (blue) */
+.coach-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.coach-primary:hover {
+  background: #1d4ed8;
+}
+
+/* Learning actions (green) */
+.coach-learning {
+  background: #059669;
+  color: white;
+}
+
+.coach-learning:hover {
+  background: #047857;
+}
+
+/* Help actions (amber) */
+.coach-help {
+  background: #d97706;
+  color: white;
+}
+
+.coach-help:hover {
+  background: #b45309;
+}
+
+/* Dismissal actions (gray) */
+.coach-dismiss {
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+}
+
+.coach-dismiss:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+/* Floating coach bubble */
+.floating-coach {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1000;
+}
+
+.coach-bubble {
+  width: 56px;
+  height: 56px;
+  background: #2563eb;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  animation: gentlePulse 3s ease-in-out infinite;
+  transition: all 0.2s ease;
+}
+
+.coach-bubble:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+}
+
+.coach-expanded {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  max-width: 240px;
+  animation: expandIn 0.2s ease-out;
+}
+
+.coach-expanded .coach-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.coach-expanded p {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0 0 0.75rem 0;
+}
+
+/* Toast coach */
+.coach-toast {
+  position: fixed;
+  top: 2rem;
+  right: 2rem;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 320px;
+  z-index: 1500;
+  animation: slideInDown 0.3s ease-out;
+}
+
+.coach-toast .coach-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.coach-toast .coach-text {
+  font-size: 0.875rem;
+  color: #374151;
+  flex: 1;
+}
+
+.coach-toast .coach-close {
+  padding: 0.25rem;
+  margin: 0;
+}
+
+/* Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes expandIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gentlePulse {
+  0%, 100% { 
+    transform: scale(1); 
+  }
+  50% { 
+    transform: scale(1.05); 
+  }
+}
+
+/* Dismissal animation */
+.coach-message.dismissing {
+  animation: slideOutDown 0.2s ease-in forwards;
+}
+
+@keyframes slideOutDown {
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .coach-floating {
+    bottom: 5rem; /* Above bottom nav */
+    right: 1rem;
+    left: 1rem;
+    max-width: none;
+  }
+  
+  .floating-coach {
+    bottom: 5rem;
+    right: 1rem;
+  }
+  
+  .coach-toast {
+    top: 1rem;
+    right: 1rem;
+    left: 1rem;
+    max-width: none;
+  }
+  
+  .coach-actions {
+    flex-direction: column;
+  }
+  
+  .coach-button {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .coach-text {
+    font-size: 0.85rem;
+  }
+  
+  .coach-expanded {
+    max-width: 200px;
+  }
+}
+
+/* Focus mode adjustments */
+.focus-mode .coach-floating {
+  bottom: 2rem;
+  right: 2rem;
+}
+
+.focus-mode .floating-coach {
+  bottom: 2rem;
+  right: 2rem;
+}
+
+/* Accessibility */
+.coach-button:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.coach-bubble:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .coach-inline,
+  .coach-floating,
+  .coach-expanded {
+    border-width: 2px;
+  }
+  
+  .coach-button {
+    border-width: 2px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .coach-message,
+  .coach-toast,
+  .coach-expanded {
+    animation: none;
+  }
+  
+  .coach-bubble {
+    animation: none;
+  }
+  
+  .coach-button:hover {
+    transform: none;
+  }
+}

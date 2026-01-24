@@ -1,5 +1,6 @@
 const express = require('express');
 const { runLLMCommand } = require('../utils/llmRunner');
+const { analyzeUserProfile, analyzeContentPreferences } = require('../utils/profileAnalyzer');
 const db = require('../db');
 const auth = require('../middleware/auth');
 
@@ -25,38 +26,79 @@ function extractJson(text) {
 
 // Fallback generator (rule-based), returns roadmap object with phases array
 function fallbackRoadmap({ goal, current_level, time_per_day, target_deadline }) {
-  // Create simple 3-phase roadmap
   const phases = [
     {
-      title: 'Foundations',
-      objective: `Learn the essential basics to get started with ${goal}`,
+      phase_id: 1,
+      phase_title: 'Foundation',
+      phase_goal: `Learn the essential basics of ${goal}`,
       tasks: [
-        `Read a concise overview of ${goal} (30-45 min)`,
-        `Complete a short tutorial covering core concepts (30-45 min)`,
-        `Try a tiny exercise implementing a minimal example (30-45 min)`
+        {
+          task_id: '1.1',
+          task_title: 'Overview and Setup',
+          task_duration_minutes: 30,
+          task_description: `Get familiar with ${goal} fundamentals and set up learning environment`,
+          resources: [
+            {
+              type: 'youtube',
+              title: `${goal} Introduction Tutorial`,
+              url: 'https://youtube.com/search?q=' + encodeURIComponent(goal + ' tutorial')
+            }
+          ],
+          checkpoint_test: {
+            type: 'explanation',
+            description: `Explain what ${goal} is and its main use cases`
+          }
+        },
+        {
+          task_id: '1.2',
+          task_title: 'Core Concepts',
+          task_duration_minutes: 45,
+          task_description: 'Learn fundamental concepts and terminology',
+          resources: [
+            {
+              type: 'documentation',
+              title: 'Official Documentation',
+              url: 'https://developer.mozilla.org'
+            }
+          ],
+          checkpoint_test: {
+            type: 'quiz',
+            description: 'Test understanding of core concepts'
+          }
+        }
       ]
     },
     {
-      title: 'Practice',
-      objective: `Apply core concepts by building small projects and exercises`,
+      phase_id: 2,
+      phase_title: 'Practice',
+      phase_goal: 'Apply knowledge through hands-on exercises',
       tasks: [
-        `Build a small project that uses key features of ${goal} (30-45 min)`,
-        `Follow a focused intermediate tutorial (30-45 min)`,
-        `Refactor or extend the small project with one new feature (30-45 min)`
-      ]
-    },
-    {
-      title: 'Showcase',
-      objective: `Create a portfolio piece and consolidate learning`,
-      tasks: [
-        `Design and implement a focused project showcasing learned skills (30-45 min)`,
-        `Write a short README documenting what you learned (30-45 min)`,
-        `Plan next steps and a 3-month learning schedule (30-45 min)`
+        {
+          task_id: '2.1',
+          task_title: 'First Project',
+          task_duration_minutes: 45,
+          task_description: `Build a simple ${goal} project`,
+          resources: [
+            {
+              type: 'article',
+              title: 'Step-by-step Guide',
+              url: 'https://github.com'
+            }
+          ],
+          checkpoint_test: {
+            type: 'practical',
+            description: 'Complete and demonstrate the project'
+          }
+        }
       ]
     }
   ];
 
-  return { phases };
+  return {
+    roadmap_title: `${goal} Learning Path`,
+    estimated_total_duration: '1-2 weeks',
+    phases
+  };
 }
 
 // POST /api/generate-roadmap
@@ -68,21 +110,109 @@ router.post('/generate-roadmap', auth, async (req, res) => {
     return res.status(400).json({ error: 'goal, current_level and time_per_day are required' });
   }
 
-  // Build prompt following requirements: JSON-only output, phases->title/objective/tasks (3-5 tasks each)
-  const prompt = `You are an assistant that produces a concise JSON roadmap for a learner.
-Output ONLY valid JSON. Do not include any extra explanation or commentary.
-The JSON must be an object with a top-level key "phases" which is an array of phase objects.
-Each phase must have: "title" (string), "objective" (string), and "tasks" (array of 3 to 5 strings).
-Tasks should be small, actionable, and each take about 30-45 minutes.
-Do not overwhelm the user. Keep the plan realistic for the user's level.
+  // Get user profile for analysis
+  const profileAnalysis = await new Promise((resolve) => {
+    db.get('SELECT * FROM user_profile WHERE user_id = ?', [userId], (err, profile) => {
+      if (err || !profile) {
+        resolve({ cognitive_level: 'medium', learning_pace: 'moderate', difficulty_adjustment: 'standard', assumptions: [] });
+      } else {
+        const analysis = analyzeUserProfile({
+          skill_level: current_level,
+          education_level: profile.education_level,
+          background: profile.background,
+          prior_knowledge: profile.prior_knowledge,
+          goal
+        });
+        resolve(analysis);
+      }
+    });
+  });
 
-Input:
-goal: ${String(goal)}
-current_level: ${String(current_level)}
-time_per_day: ${String(time_per_day)}
-target_deadline: ${String(target_deadline || '')}
+  // Analyze content delivery preferences
+  const contentPrefs = await new Promise((resolve) => {
+    db.get('SELECT * FROM user_profile WHERE user_id = ?', [userId], (err, profile) => {
+      if (err || !profile) {
+        resolve({ primary_language: 'english', secondary_language_usage: 'none', content_format_priority: ['video', 'text'], documentation_level: 'basic' });
+      } else {
+        const prefs = analyzeContentPreferences({
+          mother_language: profile.mother_language,
+          secondary_language: profile.secondary_language,
+          preferred_learning_mode: profile.preferred_learning_mode,
+          comfortable_with_docs: profile.comfortable_with_docs
+        });
+        resolve(prefs);
+      }
+    });
+  });
 
-Produce the roadmap now as JSON.`;
+  // Build prompt using SkillMap AI coach format with profile analysis
+  const prompt = `You are SkillMap AI, a senior learning architect and instructional designer.
+
+Generate a learning roadmap using the constraints below.
+
+Constraints:
+- Each task duration: 30–45 minutes MAX
+- Roadmap divided into phases (checkpoints)
+- Each phase contains: Goal, Subtasks, Resources, Validation checkpoint
+- Tasks must be sequential and dependency-safe
+- Beginner-friendly if skill_level is beginner
+- NO paid resources
+
+Target skill: ${String(goal)}
+
+User profile analysis:
+- Cognitive complexity level: ${profileAnalysis.cognitive_level}
+- Learning pace: ${profileAnalysis.learning_pace}
+- Difficulty adjustment: ${profileAnalysis.difficulty_adjustment}
+- Assumptions: ${profileAnalysis.assumptions.join(', ')}
+
+Language & content rules:
+- Primary language: ${contentPrefs.primary_language}
+- Secondary language usage: ${contentPrefs.secondary_language_usage}
+- Content format priority: ${contentPrefs.content_format_priority.join(', ')}
+- Documentation level: ${contentPrefs.documentation_level}
+
+Output STRICT JSON:
+{
+  "roadmap_title": "",
+  "estimated_total_duration": "",
+  "phases": [
+    {
+      "phase_id": 1,
+      "phase_title": "",
+      "phase_goal": "",
+      "tasks": [
+        {
+          "task_id": "",
+          "task_title": "",
+          "task_duration_minutes": 30,
+          "task_description": "",
+          "resources": [
+            {
+              "type": "youtube | article | documentation",
+              "title": "",
+              "url": ""
+            }
+          ],
+          "checkpoint_test": {
+            "type": "quiz | practical | explanation",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
+
+Rules:
+- Use FREE resources only (YouTube, GitHub, official docs, MDN, W3Schools)
+- Match content format to user preferences: ${contentPrefs.content_format_priority[0]} preferred
+- Adjust complexity for ${profileAnalysis.cognitive_level} cognitive level
+- Use ${profileAnalysis.learning_pace} pacing
+- Include validation checkpoints for each task
+- Ensure sequential dependencies
+
+Return ONLY the JSON.`;
 
   const llmCmd = process.env.LLM_CMD || null; // e.g., "./run_llama_local.sh" that reads stdin and prints JSON
 
@@ -132,11 +262,12 @@ Produce the roadmap now as JSON.`;
       let firstSet = false;
       try {
         (roadmapObj.phases || []).forEach((phase, pIdx) => {
-          const phaseTitle = phase.title || '';
-          (phase.tasks || []).forEach((taskText, tIdx) => {
+          const phaseTitle = phase.phase_title || '';
+          (phase.tasks || []).forEach((task, tIdx) => {
             const status = (!firstSet) ? 'active' : 'pending';
             if (!firstSet) firstSet = true;
-            tasksStmt.run(roadmapId, userId, pIdx, phaseTitle, tIdx, String(taskText), status);
+            const taskText = `${task.task_title}: ${task.task_description}`;
+            tasksStmt.run(roadmapId, userId, pIdx, phaseTitle, tIdx, taskText, status);
           });
         });
       } catch (e) {

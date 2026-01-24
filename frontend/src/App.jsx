@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { register, login, validateToken, logout } from './api'
+import { Navigation } from './Navigation'
+import './ui-rules.js'
 
 export default function App() {
   const [email, setEmail] = useState('')
@@ -92,6 +94,10 @@ export default function App() {
     setRoute(path)
   }
 
+  function detectMobile() {
+    return window.innerWidth < 768
+  }
+
   function doLogout() {
     logout()
     setUser(null)
@@ -155,29 +161,46 @@ export default function App() {
   }
 
   return (
-    <div className="container">
-      <h1>SkillMap AI (MVP)</h1>
+    <div className="app-layout">
+      {user && !route.includes('/onboarding') && !route.includes('/login') && !route.includes('/register') && route !== '/' && (
+        <Navigation 
+          currentRoute={route} 
+          onNavigate={navigate} 
+          isMobile={detectMobile()} 
+        />
+      )}
+      
+      <main className="main-content">
+        <div className="container screen">
+          <h1>SkillMap AI</h1>
+          <div className="subtitle">Your personalized learning journey starts here</div>
 
       {/* Simple client-side routing */}
       {route === '/' && (
         <div className="card">
-          <h2>Welcome</h2>
+          <h2>Welcome Back</h2>
           <div className="row">
             <button onClick={() => navigate('/login')}>Login</button>
-            <button onClick={() => navigate('/register')}>Register</button>
+            <button className="link-button" onClick={() => navigate('/register')}>Register</button>
           </div>
         </div>
       )}
 
       {route === '/register' && (
         <section className="card">
-          <h2>Register</h2>
+          <h2>Create Account</h2>
           <form onSubmit={handleRegister}>
-            <input placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input placeholder="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <div className="row">
-              <button type="submit">Register</button>
-              <button type="button" onClick={() => navigate('/login')}>Go to login</button>
+            <div>
+              <label>Email</label>
+              <input placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div>
+              <label>Password</label>
+              <input placeholder="••••••" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            <button type="submit">Create Account</button>
+            <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+              <button type="button" className="link-button" onClick={() => navigate('/login')}>Already have an account? Sign in</button>
             </div>
           </form>
         </section>
@@ -185,129 +208,180 @@ export default function App() {
 
       {route === '/login' && (
         <section className="card">
-          <h2>Login</h2>
+          <h2>Welcome Back</h2>
           <form onSubmit={handleLogin}>
-            <input placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input placeholder="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <div className="row">
-              <button type="submit">Login</button>
-              <button type="button" onClick={() => navigate('/register')}>Register</button>
+            <div>
+              <label>Email</label>
+              <input placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div>
+              <label>Password</label>
+              <input placeholder="••••••" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            <button type="submit">Login</button>
+            <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+              <button type="button" className="link-button" onClick={() => navigate('/register')}>Don't have an account? Sign up</button>
             </div>
           </form>
         </section>
       )}
 
       {route === '/dashboard' && (
-        <section className="card">
-          <h2>Dashboard</h2>
-          <div className="meta">{user ? `Logged in as ${user.email}` : 'Not logged in'}</div>
-          {profile && (
-            <div style={{ marginTop: 8 }}>
-              <strong>Learning goal:</strong> {profile.learning_goal}
-              <div><strong>Level:</strong> {profile.current_level}</div>
-              <div><strong>Time per day:</strong> {profile.time_per_day} min</div>
-              {profile.target_deadline && <div><strong>Target:</strong> {profile.target_deadline}</div>}
+        <div>
+          <div className="welcome-header">
+            <div>
+              <h1 style={{ textAlign: 'left', marginBottom: 0, fontSize: '1.5rem' }}>Welcome back, {user?.email?.split('@')[0] || 'User'}!</h1>
+              <div className="subtitle" style={{ textAlign: 'left', marginBottom: 0 }}>Track your learning progress</div>
             </div>
-          )}
+            <button className="logout-btn" onClick={doLogout}>↗ Logout</button>
+          </div>
 
-          {progress && (
-            <div style={{ marginTop: 12, padding: 10, background: '#fff', borderRadius: 6 }}>
-              <div><strong>Current phase:</strong> {progress.current_phase_title || '—'}</div>
-              <div><strong>Completed tasks:</strong> {progress.completed_tasks} / {progress.total_tasks}</div>
-              <div><strong>Progress:</strong> {progress.progress_percent}%</div>
-              {progress.daily_reminder && <div style={{ marginTop: 6, color: '#a00' }}>{progress.daily_reminder}</div>}
+          <div className="progress-section">
+            <h3>Overall Progress</h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+              <span>Completion</span>
+              <span>{progress?.progress_percent || 0}%</span>
             </div>
-          )}
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: `${progress?.progress_percent || 0}%` }}></div>
+            </div>
+          </div>
 
-          {/* Focus Mode */}
-          <div style={{ marginTop: 12 }} className="card">
-            <h3>Focus Mode</h3>
-            {currentTask ? (
-              <div>
-                <div><strong>Phase:</strong> {currentTask.phase_title}</div>
-                <div style={{ marginTop: 8 }}><strong>Task:</strong></div>
-                <div style={{ padding: 12, background: '#f3f6fb', borderRadius: 6 }}>{currentTask.task_text}</div>
-                <div style={{ marginTop: 8 }} className="row">
-                  <button onClick={handleCompleteTask}>Mark as Completed</button>
-                </div>
+          <div className="row" style={{ gap: '1rem', alignItems: 'stretch' }}>
+            {currentTask && (
+              <div className="current-phase" style={{ flex: 1 }}>
+                <h3>📈 Current Phase</h3>
+                <h2>{currentTask.phase_title}</h2>
+                <p>Build a strong foundation in core concepts</p>
               </div>
-            ) : (
-              <div>No active task. You're done or generate a new roadmap.</div>
             )}
-
-            {/* Coach chat area */}
-            <div style={{ marginTop: 12 }}>
-              <h4>Coach</h4>
-              <div style={{ minHeight: 60, background: '#fff', padding: 8, borderRadius: 6 }}>
-                {coachMessages.length === 0 && <div>The coach will share tips here.</div>}
-                {coachMessages.map((m, i) => (
-                  <div key={i} style={{ marginBottom: 6 }}><em>{m.text}</em></div>
-                ))}
-              </div>
+            
+            <div className="active-task" style={{ flex: 1 }}>
+              <h3>🎯 Active Task</h3>
+              {currentTask ? (
+                <div>
+                  <h2>Learn the fundamentals</h2>
+                  <p>{currentTask.task_text}</p>
+                  <button onClick={handleCompleteTask} style={{ marginTop: '1rem' }}>Mark as Completed</button>
+                </div>
+              ) : (
+                <div>
+                  <h2>No active task</h2>
+                  <p>Generate a new roadmap to get started</p>
+                </div>
+              )}
             </div>
           </div>
-          <div style={{ marginTop: 8 }}>
-            <button onClick={doLogout}>Logout</button>
+
+          <div style={{ textAlign: 'center', margin: '2rem 0' }}>
+            <button onClick={() => navigate('/roadmap')}>View Full Roadmap</button>
           </div>
 
-          <div style={{ marginTop: 12 }}>
+          <div className="card">
             <h3>Create a roadmap</h3>
             <form onSubmit={handleGenerate}>
-              <input placeholder="Skill to learn (e.g. React)" value={skill} onChange={(e) => setSkill(e.target.value)} />
-              <div className="row">
-                <button type="submit">Generate Roadmap</button>
+              <div>
+                <label>What do you want to learn?</label>
+                <input placeholder="e.g., Web Development, Data Science, UI/UX Design" value={skill} onChange={(e) => setSkill(e.target.value)} />
               </div>
+              <button type="submit">Generate My Roadmap</button>
             </form>
           </div>
 
           {roadmap && (
-            <div style={{ marginTop: 12 }}>
-              <h4>Roadmap</h4>
-              {/* roadmap expected format: { phases: [ { title, objective, tasks: [] } ] } */}
-              {(roadmap.phases || []).map((phase, pi) => (
-                <div key={pi} style={{ marginBottom: 12 }}>
-                  <strong>{phase.title}</strong>
-                  {phase.objective && <div style={{ fontStyle: 'italic' }}>{phase.objective}</div>}
-                  <ol>
-                    {(phase.tasks || []).map((t, ti) => (
-                      <li key={ti}>{t}</li>
+            <div className="card" style={{ marginTop: '1rem' }}>
+              <h4>Generated Roadmap</h4>
+              {(roadmap.checkpoints || []).map((checkpoint, ci) => (
+                <div key={ci} style={{ marginBottom: '1.5rem' }}>
+                  <strong>{checkpoint.title}</strong>
+                  {checkpoint.objective && <div style={{ fontStyle: 'italic', color: '#6b7280', marginBottom: '0.5rem' }}>{checkpoint.objective}</div>}
+                  {checkpoint.estimated_days && <div style={{ fontSize: '0.9em', color: '#666' }}>Estimated: {checkpoint.estimated_days} days</div>}
+                  <div style={{ marginTop: '0.5rem' }}>
+                    {(checkpoint.subtasks || []).map((subtask, si) => (
+                      <div key={si} style={{ padding: '0.5rem', background: '#f8f9fb', borderRadius: '8px', marginBottom: '0.5rem' }}>
+                        <strong>{subtask.title}:</strong> {subtask.description}
+                        {subtask.estimated_minutes && <span style={{ fontSize: '0.8em', color: '#888' }}> ({subtask.estimated_minutes} min)</span>}
+                      </div>
                     ))}
-                  </ol>
+                  </div>
                 </div>
               ))}
             </div>
           )}
-        </section>
+        </div>
       )}
 
       {route === '/onboarding' && (
         <section className="card">
-          <h2>Onboarding</h2>
+          <h2>Let's Build Your Learning Path</h2>
+          <div className="subtitle" style={{ textAlign: 'left' }}>Tell us about your learning goals</div>
           <form onSubmit={handleSaveProfile}>
-            <label>Learning goal (what do you want to learn?)</label>
-            <input id="learning_goal" placeholder="e.g. Become a frontend engineer" />
-
-            <label>Current level</label>
-            <select id="current_level" defaultValue="beginner">
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
-            </select>
-
-            <label>Time available per day (minutes)</label>
-            <input id="time_per_day" type="number" placeholder="30" />
-
-            <label>Target deadline (optional)</label>
-            <input id="target_deadline" type="date" />
-
-            <div className="row" style={{ marginTop: 8 }}>
-              <button type="submit">Save profile</button>
+            <div>
+              <label>What do you want to learn?</label>
+              <input id="learning_goal" placeholder="e.g., Web Development, Data Science, UI/UX Design" />
             </div>
+
+            <div>
+              <label>Current Level</label>
+              <select id="current_level" defaultValue="beginner">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Time Available Per Day (hours)</label>
+              <input id="time_per_day" type="number" placeholder="2" min="1" max="12" />
+            </div>
+
+            <div>
+              <label>Target Deadline (Optional)</label>
+              <input id="target_deadline" type="date" placeholder="mm/dd/yyyy" />
+            </div>
+
+            <button type="submit">Generate My Roadmap</button>
           </form>
         </section>
       )}
 
+      {route === '/roadmap' && (
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <button className="back-button" onClick={() => navigate('/dashboard')}>← Back to Dashboard</button>
+            <button className="focus-mode-btn">🎯 Focus Mode</button>
+          </div>
+          
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h1 style={{ margin: 0, fontSize: '1.5rem' }}>UX/UI Roadmap</h1>
+            <span>{progress?.progress_percent || 0}%</span>
+          </div>
+          <div className="progress-bar" style={{ marginBottom: '2rem' }}>
+            <div className="progress-fill" style={{ width: `${progress?.progress_percent || 0}%` }}></div>
+          </div>
+
+          {roadmap && (roadmap.checkpoints || []).map((checkpoint, ci) => (
+            <div key={ci} className={`roadmap-phase ${ci === 0 ? 'active' : ''}`}>
+              <h3>Phase {checkpoint.id}: {checkpoint.title}</h3>
+              <p>{checkpoint.objective}</p>
+              
+              {(checkpoint.subtasks || []).map((subtask, si) => (
+                <div key={si} className="task-item">
+                  <div className="task-checkbox"></div>
+                  <div className="task-content">
+                    <h4>{subtask.title}</h4>
+                    <p>{subtask.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
       {msg && <div className="error">{msg}</div>}
+        </div>
+      </main>
     </div>
   )
 }
